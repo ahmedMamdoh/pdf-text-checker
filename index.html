@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PDF Text Checker</title>
+  <style>
+    :root { font: 16px/1.5 system-ui, sans-serif; color: #172439; background: #eef2f8; color-scheme: light; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 64rem; margin: auto; padding: clamp(1.25rem, 5vw, 4rem); }
+    h1 { font-size: clamp(2.1rem, 5.5vw, 3.7rem); letter-spacing: -.061em; line-height: 1.06; margin: 0; }
+    h2 { font-size: 1.25rem; margin: 0; overflow-wrap: anywhere; }
+    p { margin: 0; }
+    header p, .note { color: #485a73; }
+    header p { margin-top: .6rem; }
+    button, select, input { font: inherit; }
+    :focus-visible { outline: 2px solid #2659aa; outline-offset: 3px; }
+    .drop { padding: clamp(1.15rem, 4vw, 2.25rem); margin-top: 1.5rem; background: white; border: 1px dashed #809bc7; border-radius: .8rem; }
+    .dragging { background: #dfeeff; border-color: #2459ab; }
+    .actions { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; margin-top: .85rem; }
+    button, ::file-selector-button, select { border: 1px solid #a9bad5; background: white; color: #203651; border-radius: .45rem; padding: .4rem .65rem; }
+    ::file-selector-button { background: #2355a4; border-color: #2355a4; color: white; margin-right: .6rem; }
+    button, ::file-selector-button { cursor: pointer; }
+    button:disabled, input:disabled { opacity: .55; }
+    input { min-width: 0; max-width: 100%; color: #485a73; }
+    .status { min-height: 1.5rem; margin-top: .75rem; font-size: .91rem; }
+    .error { color: #9e352c; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .6rem; margin: .8rem 0; }
+    .cards div, .pages { border: 1px solid #cbd7e8; border-radius: .65rem; background: white; }
+    .cards div { padding: .75rem .9rem; }
+    dt { color: #485a73; font-size: .85rem; }
+    dd { margin: 0; font-size: 1.45rem; font-weight: 730; }
+    .pages { padding: .95rem; margin-top: .9rem; }
+    .pages-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; }
+    ol { list-style: none; padding: 0; margin: .7rem 0 0; }
+    li { display: flex; justify-content: space-between; gap: .65rem; align-items: center; padding: .58rem 0; border-top: 1px solid #e1e8f1; }
+    .page-state { padding: .18rem .45rem; border-radius: .32rem; font-size: .82rem; font-weight: 640; }
+    .text { color: #166144; background: #e3f5ea; }
+    .empty { color: #714419; background: #faead0; }
+    .page-state.error { background: #fbe3e0; }
+    #empty-list { padding: .7rem 0 0; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>PDF Text Checker</h1>
+    <p>Find the pages with no extractable text before you share or archive a PDF.</p>
+  </header>
+  <section class="drop" id="drop" aria-labelledby="choose-heading">
+    <h2 id="choose-heading">Choose or drop a PDF</h2>
+    <p class="note">The file is checked in your browser.</p>
+    <div class="actions">
+      <input type="file" id="file" accept=".pdf,application/pdf" aria-label="Choose a PDF">
+      <button type="button" id="sample">Try the sample PDF</button>
+    </div>
+  </section>
+  <p class="status" role="status" id="status"></p>
+  <section id="report" aria-labelledby="filename" hidden>
+    <h2 id="filename"></h2>
+    <dl class="cards">
+      <div><dt>Pages checked</dt><dd id="checked-count"></dd></div>
+      <div><dt>Text found</dt><dd id="text-count"></dd></div>
+      <div><dt>No text found</dt><dd id="empty-count"></dd></div>
+      <div><dt>Could not check</dt><dd id="error-count"></dd></div>
+    </dl>
+    <p class="note">Pages with no text can be scans, blank pages, or pages with text drawn as shapes.</p>
+    <div class="pages">
+      <header class="pages-head">
+        <h2>Page results</h2>
+        <select id="filter" aria-label="Filter page results">
+          <option value="all">All pages</option>
+          <option value="text">Text found</option>
+          <option value="empty">No text found</option>
+          <option value="error">Could not check</option>
+        </select>
+      </header>
+      <ol id="pages"></ol>
+      <p class="note" id="empty-list" hidden>No pages in this view.</p>
+    </div>
+  </section>
+</main>
+<script type="module" src="./pdf-check.mjs"></script>
+</body>
+</html>
